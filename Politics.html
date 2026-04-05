@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Politics Diagnostic | Pratham Dubal</title>
+    <style>
+        :root { 
+            --deep-dark: #000000; 
+            --accent-orange: #ff4500; 
+            --gold: #d4af37; 
+            --text: #eaeaea; 
+        }
+                body { 
+            font-family: 'Times New Roman', serif; 
+            /* Updated Background Section */
+            background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.85)), url('politics.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            /* ------------------------- */
+            color: var(--text);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; padding: 20px;
+        }
+        
+            color: var(--text);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; padding: 20px;
+        }
+        #main-container { 
+            background: rgba(0, 0, 0, 0.9); 
+            padding: 40px; border: 1px solid var(--accent-orange);
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.4);
+            width: 100%; max-width: 700px; text-align: center;
+            border-radius: 4px;
+        }
+        .hidden { display: none; }
+        h1 { font-size: 2.2em; text-transform: uppercase; letter-spacing: 3px; color: var(--gold); margin: 0 0 10px 0; }
+        .byline { font-style: italic; color: #bbb; margin-bottom: 30px; }
+        input { width: 100%; padding: 15px; background: #1a1a1a; border: 1px solid var(--accent-orange); color: white; font-size: 1.1em; margin-bottom: 20px; box-sizing: border-box; text-align: center; }
+        button { background: linear-gradient(45deg, #8b0000, #ff4500); color: white; border: none; padding: 18px; width: 100%; cursor: pointer; font-size: 1.1em; font-weight: bold; text-transform: uppercase; transition: 0.3s; margin-top: 10px; }
+        button:hover { transform: scale(1.02); box-shadow: 0 0 15px var(--accent-orange); }
+        .option-btn { background: #111; border: 1px solid #444; text-transform: none; text-align: center; margin-bottom: 15px; font-weight: normal; }
+        .option-btn:hover { border-color: var(--gold); background: #222; }
+        .marathi { display: block; font-size: 0.85em; color: #ffcc00; margin-top: 5px; font-family: 'Arial', sans-serif; }
+        .leader-img { width: 180px; height: 240px; object-fit: cover; border: 2px solid var(--accent-orange); margin: 10px; }
+        .result-title { font-size: 2.5em; color: var(--accent-orange); text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div id="main-container">
+    <div id="intro">
+        <h1>Global Politics Diagnostic</h1>
+        <p class="byline">"What's your idea of world politics?"<br>By Pratham Dubal</p>
+        <input type="text" id="nameIn" placeholder="Enter Name / नाव प्रविष्ट करा">
+        <button onclick="start()">Begin Analysis / विश्लेषण सुरू करा</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <p id="counter" style="color: #888;"></p>
+        <h2 id="qText"></h2>
+        <div id="options"></div>
+    </div>
+
+    <div id="results" class="hidden">
+        <p>Final Assessment for: <strong id="resName"></strong></p>
+        <div id="ideology" class="result-title"></div>
+        <p id="vals" style="font-size: 1.2em; margin: 20px 0;"></p>
+        <div id="leader-box">
+            <h3 id="lNames"></h3>
+            <div id="lPhotos"></div>
+        </div>
+        <button onclick="location.reload()" style="background: #333;">Restart / पुन्हा सुरू करा</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Should alcohol be banned completely?", mQ: "दारूबंदी करावी का?", l: "Those who want can drink", mL: "ज्यांना हवी आहे ते पिऊ शकतात", r: "Yes, ban completely", mR: "पूर्णपणे बंदी घातली पाहिजे" },
+        { q: "Social media censorship and restrictions?", mQ: "सोशल मीडिया सेन्सॉरशिप आणि निर्बंध?", l: "No, there should be no restrictions", mL: "कोणतेही निर्बंध नसावेत", r: "Yes, there should be restrictions", mR: "हो, निर्बंध असायला हवेत" },
+        { q: "Is caste pride a productive social element?", mQ: "जातीय अभिमान ही उत्पादक सामाजिक बाब आहे का?", l: "No, there should be no caste system", mL: "नको, जात व्यवस्था नसावी", r: "Good, let everyone have pride in their caste", mR: "चांगले आहे, प्रत्येकाला अभिमान असावा" },
+        { q: "View on 'Ladki Bahin Yojna'?", mQ: "लाडकी बहीण योजनेवर तुमचे मत?", l: "Bad (Fiscal Individualist)", mL: "चुकीचे (वित्तीय शिस्त/व्यक्तिवाद)", r: "Good (Social Welfare)", mR: "चांगले (समाजकल्याण/लोकप्रियतावादी)" },
+        { q: "Should marital cheating be punishable by jail?", mQ: "विवाहेत्तर संबंधांसाठी तुरुंगवासाची शिक्षा असावी का?", l: "No, it's a civil matter", mL: "शिक्षा नसावी (दिवाणी बाब)", r: "Yes, give jail punishment", mR: "हो, तुरुंगवासाची शिक्षा असावी" },
+        { q: "Temple clothing restrictions?", mQ: "मंदिर पोशाख नियम असावेत का?", l: "Let them wear whatever they want", mL: "हवे ते कपडे घालावेत", r: "Follow temple rules / No shorts", mR: "मंदिराच्या नियमांचे पालन/हाफ पँट नको" },
+        { q: "Which dress style do you prefer?", mQ: "तुम्ही कोणत्या पोशाख शैलीला पसंती देता?", l: "Modern Western", mL: "आधुनिक पाश्चात्य", r: "Indian Traditional", mR: "भारतीय पारंपरिक" },
+        { q: "Adult film industry impact?", mQ: "प्रौढ चित्रपट उद्योगाचा परिणाम?", l: "No problem, personal choice", mL: "अडचण नाही, वैयक्तिक निवड", r: "Wrong impact, should be banned", mR: "वाईट परिणाम, बंदी घातली पाहिजे" },
+        { q: "Parents' suggestion in partner choice?", mQ: "जोडीदार निवडताना पालकांचा सल्ला?", l: "No, absolutely my decision", mL: "फक्त माझा स्वतःचा निर्णय", r: "Yes, parents' suggestion is must", mR: "पालकांचा सल्ला अनिवार्य आहे" },
+        { q: "Better family structure?", mQ: "उत्तम कुटुंब पद्धती कोणती?", l: "Nuclear is better", mL: "विभक्त कुटुंब अधिक चांगले", r: "Joint is better", mR: "एकत्र कुटुंब अधिक चांगले" },
+        { q: "Clubs and Pubs?", mQ: "क्लब आणि पब?", l: "Good, no problem", mL: "चांगले, काही अडचण नाही", r: "Bad, ban them", mR: "वाईट, त्यांच्यावर बंदी घाला" },
+        { q: "Should wife take husband's surname?", mQ: "पत्नीने पतीचे आडनाव लावावे का?", l: "No, she should not", mL: "नाही, पत्नीने बदलू नये", r: "Yes, it is good", mR: "हो, बदलले पाहिजे/ते चांगले आहे" },
+        { q: "View on Pallu or Ghongat?", mQ: "पदर किंवा घोंघट पद्धतीवर तुमचे मत?", l: "It is wrong/Oppressive", mL: "हे चुकीचे/दचकवणारे आहे", r: "Part of culture/Choice", mR: "संस्कृतीचा भाग/त्यांची निवड" },
+        { q: "Patriarchy as a system?", mQ: "पितृसत्ताक पद्धत एक व्यवस्था म्हणून?", l: "No, absolute equality", mL: "नको, पूर्ण समानता असावी", r: "Yes, father as head with respect", mR: "हो, वडील प्रमुख असावेत (आदरासह)" },
+        { q: "Do you believe in God?", mQ: "तुमचा देवावर विश्वास आहे का?", l: "No", mL: "नाही", r: "Yes", mR: "हो" }
+    ];
+
+    let idx = 0, score = 0, uName = "";
+
+    function start() {
+        uName = document.getElementById('nameIn').value;
+        if(!uName) return alert("Please enter name / नाव लिहा");
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('quiz').classList.remove('hidden');
+        renderQ();
+    }
+
+    function renderQ() {
+        const item = questions[idx];
+        document.getElementById('counter').innerText = `Question ${idx+1} of 15`;
+        document.getElementById('qText').innerHTML = `${item.q}<br><span class="marathi">(${item.mQ})</span>`;
+        
+        const btns = [
+            { t: item.r, m: item.mR, s: 1 },
+            { t: item.l, m: item.mL, s: 0 }
+        ].sort(() => Math.random() - 0.5);
+
+        const box = document.getElementById('options');
+        box.innerHTML = "";
+        btns.forEach(b => {
+            const el = document.createElement('button');
+            el.className = "option-btn";
+            el.innerHTML = `${b.t}<br><span class="marathi">(${b.m})</span>`;
+            el.onclick = () => { score += b.s; idx++; if(idx < 15) renderQ(); else finish(); };
+            box.appendChild(el);
+        });
+    }
+
+    function finish() {
+        document.getElementById('quiz').classList.add('hidden');
+        document.getElementById('results').classList.remove('hidden');
+        document.getElementById('resName').innerText = uName;
+
+        let id = "", names = "", vals = "", imgs = [];
+
+        if(score >= 13) {
+            id = "FAR RIGHT"; names = "Adolf Hitler & Bal Thackeray"; 
+            vals = "Values: Ultra-Nationalism & Authority";
+            imgs = ["https://upload.wikimedia.org/wikipedia/commons/e/e1/Adolf_Hitler_cropped_restored.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/23/Bal_Thackeray.jpg"];
+        } else if(score >= 12) {
+            id = "FAR RIGHT"; names = "Yogi Adityanath"; 
+            vals = "Values: Cultural Protection & Strict Governance";
+            imgs = ["https://upload.wikimedia.org/wikipedia/commons/4/41/Yogi_Adityanath_in_2023.jpg"];
+        } else if(score >= 9) {
+            id = "RIGHT"; names = "Narendra Modi"; 
+            vals = "Values: Growth & National Tradition";
+            imgs = ["https://upload.wikimedia.org/wikipedia/commons/c/c4/Narendra_Modi_official_portrait_2024.jpg"];
+        } else if(score >= 7) {
+            id = "CENTRE"; names = "Mahatma Gandhi"; 
+            vals = "Values: Unity & Peace";
+            imgs = ["https://upload.wikimedia.org/wikipedia/commons/7/7a/Mahatma-Gandhi%2C_studio%2C_1931.jpg"];
+        } else if(score >= 4) {
+            id = "LEFT"; names = "Jawaharlal Nehru"; 
+            vals = "Values: Modernism & Secularism";
+            imgs = ["https://upload.wikimedia.org/wikipedia/commons/7/76/Jawaharlal_Nehru.jpg"];
+        } else {
+            id = "FAR LEFT"; names = "Vladimir Lenin"; 
+            vals = "Values: Radical Equality & Socialism";
+            imgs = ["https://upload.wikimedia.org/wikipedia/commons/a/af/Vladimir_Lenin_official_portrait.jpg"];
+        }
+
+        document.getElementById('ideology').innerText = id;
+        document.getElementById('lNames').innerText = names;
+        document.getElementById('vals').innerText = vals;
+        const photoBox = document.getElementById('lPhotos');
+        photoBox.innerHTML = "";
+        imgs.forEach(src => {
+            const img = document.createElement('img');
+            img.className = "leader-img";
+            img.src = src;
+            photoBox.appendChild(img);
+        });
+    }
+</script>
+</body>
+</html>
